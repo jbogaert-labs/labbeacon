@@ -1210,7 +1210,8 @@ test('noodplan: bijwerken, tonen, afdrukken en downloaden', async () => {
   await expect(win.getByRole('button', { name: 'afdrukken' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
   await expect.poll(async () => (await frame.boundingBox()).width).toBeLessThanOrEqual(393)
-  expect(await win.evaluate((box) => box.style.transform)).toBe('')
+  // De pagina hoort van het smallere scherm pas bij het volgende beeld (resize): wachten tot het kantelen eraf is.
+  await expect.poll(() => win.evaluate((box) => box.style.transform)).toBe('')
   await expect.poll(() => win.evaluate((box) => box.parentElement.scrollWidth - box.parentElement.clientWidth)).toBe(0)
   // Smaller is langer; weer breed krimpt het iframe terug naar de hoogte van het document (geen wit vlak eronder).
   await expect.poll(hoogte).toBeGreaterThan(hoog)
