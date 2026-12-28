@@ -103,10 +103,12 @@
     }
   }
 
-  // Zo hoog als het document: het venster scrolt, niet het iframe (ook na het draaien van de gsm).
+  // Zo hoog als het document: het venster scrolt, niet het iframe (ook na het draaien van de gsm). De hoogte van het
+  // document zelf en niet scrollHeight: die is nooit kleiner dan het iframe, dus als het venster weer breder werd (gsm
+  // liggend), kromp het iframe niet mee en bleef er onderaan een wit vlak staan.
   function fit() {
-    const doc = frame?.contentDocument
-    if (doc?.documentElement) frame.style.height = doc.documentElement.scrollHeight + 'px'
+    const root = frame?.contentDocument?.documentElement
+    if (root) frame.style.height = Math.ceil(root.getBoundingClientRect().height) + 'px'
   }
 
   const pad = (n) => String(n).padStart(2, '0')

@@ -1,6 +1,14 @@
 // English texts of changelog.js, by nr: the title, the items and the setup steps (instellen), in the same order and
 // number as the Dutch entry. A new entry in changelog.js needs its English here too (test_changelog.py checks it).
 export const CHANGELOG_EN = {
+  302: {
+    titel: 'Long windows stay still',
+    items: [
+      'Windows still tilt a little with the mouse, but a long window (the emergency plan, a form that scrolls) no longer swings along: it tilts less, and around the middle of what you see. A full-screen window on a narrow screen no longer tilts.',
+      'Emergency plan: when the window gets wider again (phone in landscape), the document shrinks with it and no white area stays below.',
+      'Phone: a window no longer moves one pixel sideways.',
+    ],
+  },
   301: {
     titel: 'Light mode and more branding',
     items: [

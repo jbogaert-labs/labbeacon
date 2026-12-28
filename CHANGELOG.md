@@ -14,6 +14,24 @@ this file) as notes; `.github/workflows/release.yml` checks them when the releas
 
 ## [Unreleased]
 
+### Changed
+- CI builds the frontend a second time with Node.js 18, the version `deploy/install.sh` gets on Debian 12, and
+  Dependabot no longer proposes Vite 7 or later. Those need Node.js 20.19: the regular CI job (Node.js 22) stayed green
+  while every install and update on Debian 12 would have stopped at the frontend build.
+
+### Fixed
+- Long windows no longer swing with the mouse. A window that is taller than the screen (the emergency plan, a long
+  form) tilts less and around the middle of what you see, and a full-screen window on a narrow screen does not tilt.
+  Before, the far end of a long window moved by tens of pixels and could stick out past the edge of a narrow screen.
+- The emergency plan shrinks again when its window gets wider, for example a phone turned to landscape. Before, a white
+  area stayed below the document.
+- A full-screen window on a phone no longer scrolls one pixel sideways.
+- The blur behind the cards no longer depends on the CSS minifier. With the standard `backdrop-filter` written before
+  `-webkit-backdrop-filter`, Lightning CSS (the minifier of Vite 8) dropped the standard one and Chrome and Firefox
+  lost the blur. The prefixed property now comes first, and a unit test and a browser test check it.
+- The test for two simultaneous sign-ins with the same 2FA code now runs on PostgreSQL only. In-memory SQLite gives
+  every session the same connection, so the test failed now and then without anything being wrong.
+
 ## [0.13.1] - 2026-12-25
 
 Upgrade notes: nothing to configure and no migrations.

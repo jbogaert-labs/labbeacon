@@ -112,6 +112,9 @@
     .ov:not(.small) { padding: env(safe-area-inset-top) 0 0; align-items: stretch }
     .box:not(.small) { max-width: none; min-height: 100% }
     .box:not(.small) :global(.card) { border-radius: 0; min-height: 100%; padding-bottom: env(safe-area-inset-bottom) }
+    /* De lichtrand steekt 1 px buiten de kaart. Links en rechts valt die hier buiten het scherm, en rechts kon je het
+       venster daardoor 1 px opzij schuiven: alleen de rand boven en onder blijft. */
+    .box:not(.small) :global(.card.glow::before) { inset: -1px 0; padding: 1px 0 }
     .box :global(.body) { padding-left: 14px; padding-right: 14px }
     .ov.small { padding: calc(env(safe-area-inset-top) + 12px) 12px 12px }
     .box.small { margin-top: 12vh }
