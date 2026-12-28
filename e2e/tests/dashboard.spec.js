@@ -1201,12 +1201,22 @@ test('noodplan: bijwerken, tonen, afdrukken en downloaden', async () => {
   expect(text).not.toContain(secret)
   await win.getByRole('button', { name: 'proef' }).click()
   await expect(win.getByText('er is niets uitgevoerd')).toBeVisible()
-  // gsm: hetzelfde venster op 393 px, met het document erin en zonder horizontaal scrollen.
+  // gsm: hetzelfde venster op 393 px, met het document erin en zonder horizontaal scrollen: niet van de pagina en
+  // niet van het venster zelf. Het venster kantelde hier nog mee met de muis van daarnet (fx.js): het onderste eind van
+  // het lange document stak daardoor tot 13 px buiten het scherm.
+  const hoogte = () => frame.evaluate((f) => f.offsetHeight)
+  const hoog = await hoogte()
   await page.setViewportSize({ width: 393, height: 852 })
   await expect(win.getByRole('button', { name: 'afdrukken' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
-  expect((await page.locator('iframe[title="Noodplan"]').boundingBox()).width).toBeLessThanOrEqual(393)
+  await expect.poll(async () => (await frame.boundingBox()).width).toBeLessThanOrEqual(393)
+  // De pagina hoort van het smallere scherm pas bij het volgende beeld (resize): wachten tot het kantelen eraf is.
+  await expect.poll(() => win.evaluate((box) => box.style.transform)).toBe('')
+  await expect.poll(() => win.evaluate((box) => box.parentElement.scrollWidth - box.parentElement.clientWidth)).toBe(0)
+  // Smaller is langer; weer breed krimpt het iframe terug naar de hoogte van het document (geen wit vlak eronder).
+  await expect.poll(hoogte).toBeGreaterThan(hoog)
   await page.setViewportSize({ width: 1400, height: 900 })
+  await expect.poll(async () => Math.abs((await hoogte()) - hoog)).toBeLessThanOrEqual(2)
   await win.getByRole('button', { name: 'Sluiten' }).click()
   await expect(win).toHaveCount(0)
 })
@@ -1215,12 +1225,18 @@ test('noodplan: bijwerken, tonen, afdrukken en downloaden', async () => {
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR4nGNkYGD4z8DAwMDEwMDAAAAQBgEBl4m6ygAAAABJRU5ErkJggg==', 'base64')
 
 test('weergave: eigen achtergrond, met en zonder effecten', async () => {
+  // Glas: elke kaart vervaagt wat erachter ligt. In de build moet de standaardeigenschap er nog staan (Chrome en Firefox
+  // kennen -webkit-backdrop-filter niet; zie frontend/src/lib/cssprefix.test.js).
+  const blur = () => page.evaluate(() => getComputedStyle(document.querySelector('.card')).backdropFilter)
+  expect(await blur()).toBe('blur(14px)')
   await menu('Instellingen', 'Weergave')
   const win = page.getByRole('dialog', { name: 'weergave' })
   await win.locator('input[type=file]').setInputFiles({ name: 'bg.png', mimeType: 'image/png', buffer: PNG })
   await expect(win.getByText(/geüpload/)).toBeVisible()
   const html = page.locator('html')
   await expect(html).toHaveClass(/\bwall\b/)
+  // Met een eigen achtergrond: het paneel in de themakleur, met 12 px vervaging.
+  expect(await blur()).toBe('blur(12px)')
   await expect(html).not.toHaveClass(/wall-plain/)
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('wall')).display)).toBe('block')
   // Effecten erboven uit: geen scanlijnen en geen punten meer, ook na herladen (de server onthoudt het).

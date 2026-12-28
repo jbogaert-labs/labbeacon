@@ -4,6 +4,8 @@
 // glans op de titel en de scanlijnen (class "calm" op <html>, zie app.css). Standaard uit op een touchscreen en bij
 // "minder beweging" in het systeem.
 
+import { kantel } from './kantel.js'
+
 const KEY = 'hp-fx'
 const mq = (q) => typeof matchMedia === 'function' && matchMedia(q).matches
 const RM = mq('(prefers-reduced-motion: reduce)')
@@ -232,15 +234,26 @@ export function startRipples() {
   })
 }
 
-/** Vensters kantelen een heel klein beetje mee met de muis (3D). */
+/** Vensters kantelen een heel klein beetje mee met de muis (3D). Hoe ver: zie kantel.js. */
 export function startTilt() {
   if (RM) return
+  let x = 0, y = 0
+  const bovenste = () => { const all = document.querySelectorAll('.ov .box'); return all[all.length - 1] }
+  function tilt() {
+    const box = bovenste()
+    if (!box) return
+    const ov = box.parentElement
+    const k = fxEnabled() ? kantel({ x, y, boxW: box.offsetWidth, boxH: box.scrollHeight, boxTop: box.offsetTop,
+                                     viewW: ov.clientWidth, viewH: ov.clientHeight, scroll: ov.scrollTop }) : null
+    box.style.transform = k ? k.transform : ''
+    box.style.transformOrigin = k ? k.origin : ''
+  }
   addEventListener('mousemove', (e) => {
-    const all = document.querySelectorAll('.ov .box')
-    const card = all[all.length - 1]
-    if (!card) return
-    if (!fxEnabled()) { card.style.transform = ''; return }
-    const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5
-    card.style.transform = `perspective(1400px) rotateY(${x * 3}deg) rotateX(${-y * 3}deg)`
+    x = e.clientX / innerWidth - 0.5; y = e.clientY / innerHeight - 0.5
+    tilt()
   }, { passive: true })
+  // Scrollen in het venster en het scherm breder of smaller maken verplaatsen het draaipunt, ook zonder de muis te
+  // bewegen (scroll borrelt niet op: daarom capture).
+  addEventListener('scroll', (e) => { if (e.target === bovenste()?.parentElement) tilt() }, { capture: true, passive: true })
+  addEventListener('resize', tilt, { passive: true })
 }

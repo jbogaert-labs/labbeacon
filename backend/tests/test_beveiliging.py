@@ -7,6 +7,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import pyotp
+import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, func, select, update
 
@@ -17,7 +18,7 @@ from app.models import AppState, AuditLog, ConfigVersion, LimitHit, Notification
 from app.monitoring import configs, upgrade
 from app.security import DEVICE_COOKIE, LoginLimiter, encrypt, limiter
 
-from .conftest import H, PASSWORD
+from .conftest import H, PASSWORD, TEST_DB
 from .test_integrations import _group, _svc
 
 
@@ -563,6 +564,11 @@ async def test_totp_code_cannot_be_reused(authed):
     assert r.status_code == 200
 
 
+# SQLite in het geheugen geeft elke sessie dezelfde verbinding: twee verzoeken tegelijk delen daar één transactie, en
+# de sessie die sluit zonder te bewaren (ROLLBACK) wist dan ook wat de andere net opeiste. Af en toe lukten ze zo allebei
+# ([200, 200]), in de test en niet in het echt. Tegelijk bestaat alleen met een verbinding per verzoek: PostgreSQL. Dat
+# een code na elkaar maar één keer dient, test test_totp_code_cannot_be_reused hierboven, ook op SQLite.
+@pytest.mark.skipif(TEST_DB.startswith("sqlite"), reason="twee verzoeken tegelijk: met een verbinding per verzoek (PostgreSQL)")
 async def test_totp_claim_is_atomic(authed):
     """Dezelfde code twee keer tegelijk (allebei lezen ze de gebruiker vóór de ander bewaart): er lukt er maar één,
     bij het bevestigen en bij het inloggen."""

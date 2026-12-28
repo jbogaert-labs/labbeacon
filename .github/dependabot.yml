@@ -12,6 +12,14 @@ updates:
     directory: /frontend
     schedule: {interval: weekly}
     groups: {npm: {patterns: ["*"]}}
+    # Vite 7 and later (and the Svelte plugin that goes with them) need Node.js 20.19 or newer. deploy/install.sh builds
+    # the frontend with the Node.js of the distribution and Debian 12 ships 18: stay on Vite 6 until install.sh brings
+    # its own Node.js or Debian 12 is no longer supported. The CI job frontend-debian12 guards this.
+    ignore:
+      - dependency-name: vite
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@sveltejs/vite-plugin-svelte"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /e2e
     schedule: {interval: weekly}

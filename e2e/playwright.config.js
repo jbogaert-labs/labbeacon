@@ -11,8 +11,9 @@ export default defineConfig({
   use: {
     baseURL: process.env.HOMEPAGE_URL || 'http://127.0.0.1:4173',
     viewport: { width: 1400, height: 900 },
-    // Zonder effecten (vuurbal bij uitloggen, ...): sneller en voorspelbaar.
-    reducedMotion: 'reduce',
+    // De effecten staan aan, zoals bij wie met een muis werkt: zo dekken de tests ook het kantelen van vensters en de
+    // vervaging achter de kaarten. (Een losse optie reducedMotion doet hier niets; uitzetten kan alleen via
+    // contextOptions.)
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},

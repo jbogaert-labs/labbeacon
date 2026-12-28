@@ -5,6 +5,16 @@
 // (test_changelog.py en changelog.test.js controleren het).
 export const CHANGELOG = [
   {
+    nr: 302,
+    datum: '2026-12-28',
+    titel: 'Lange vensters blijven stil',
+    items: [
+      'Vensters kantelen nog altijd een beetje mee met de muis, maar een lang venster (het noodplan, een formulier dat scrolt) zwaait niet meer mee: het kantelt minder, en rond het midden van wat je ziet. Een schermvullend venster op een smal scherm kantelt niet meer.',
+      'Noodplan: wordt het venster weer breder (gsm liggend), dan krimpt het document mee en blijft er geen wit vlak onder staan.',
+      'Gsm: een venster schuift niet meer één pixel opzij.',
+    ],
+  },
+  {
     nr: 301,
     datum: '2026-12-22',
     titel: 'Lichte modus en meer huisstijl',
